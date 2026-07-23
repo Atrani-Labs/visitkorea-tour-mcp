@@ -1,6 +1,6 @@
 # VisitKorea TourAPI MCP Server
 
-한국관광공사(Korea Tourism Organization)가 공공데이터포털(data.go.kr)로 제공하는 **관광정보 OpenAPI 26종 전체**를 하나의 MCP 서버로 감싼 것입니다. 계정(`junh2560`)으로 26개 서비스를 모두 활용신청·승인 완료했고, 승인된 공용 인증키가 `.env`에 들어 있습니다.
+한국관광공사(Korea Tourism Organization)가 공공데이터포털(data.go.kr)로 제공하는 **관광정보 OpenAPI 26종 전체**를 하나의 MCP 서버로 감싼 것입니다. data.go.kr에서 발급받은 공용 인증키 하나로 26개 서비스를 모두 호출하며, 키는 `.env`의 `TOUR_API_KEY`에 설정합니다.
 
 ## 무엇을 할 수 있나
 
