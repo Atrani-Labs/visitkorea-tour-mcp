@@ -16,11 +16,19 @@
 ## 설치
 
 ```bash
+git clone https://github.com/Atrani-Labs/visitkorea-tour-mcp.git
 cd visitkorea-tour-mcp
 npm install
+cp .env.example .env
 ```
 
-인증키는 `.env`에 이미 설정되어 있습니다(`TOUR_API_KEY`, data.go.kr Decoding 키). 다른 계정 키로 바꾸려면 `.env`를 수정하세요.
+`.env`는 저장소에 포함되지 않습니다(`.gitignore`). `.env.example`을 복사한 뒤 `TOUR_API_KEY`에
+[data.go.kr에서 발급받은 **Decoding** 인증키](https://www.data.go.kr/)를 넣으세요. Encoding 키를
+넣으면 서명이 어긋나 인증 오류가 납니다.
+
+```env
+TOUR_API_KEY=여기에_Decoding_인증키
+```
 
 ## 동작 확인
 
@@ -104,6 +112,42 @@ node test-client.mjs
 | AreaTarResDemService | 지역별 관광 자원 수요 | .../B551011/AreaTarResDemService | 15152138 |
 | AreaTarDemDsService | 지역별 관광 수요 강도 | .../B551011/AreaTarDemDsService | 15151868 |
 | AreaTarDivService | 지역별 관광 다양성 | .../B551011/AreaTarDivService | 15151365 |
+
+## 데이터랩 계열 파라미터 주의
+
+`DataLabService`와 지수 3종(`AreaTarResDemService`·`AreaTarDemDsService`·`AreaTarDivService`)은
+일반 관광정보 서비스와 파라미터 규칙이 다릅니다. 실호출로 확인한 내용입니다(2026-08 기준).
+
+**DataLabService — 지역 코드를 요청에 넣지 마세요.**
+
+`areaCd`를 넣으면 어떤 형식이든 거부됩니다(`11`, `1`, `51`, `1100000000`, `11110` 등 전부
+`INVALID_REQUEST_PARAMETER_ERROR(areaCd)`). **생략하면 전국이 응답**되고, 지역 구분은
+응답의 `areaCode`/`signguCode` 필드로 합니다.
+
+```bash
+# 시도별 방문자수 — areaCd 없이, 기간만
+.../DataLabService/metcoRegnVisitrDDList?...&startYmd=20260701&endYmd=20260707
+#  → areaCode "11" / areaNm "서울특별시" / touDivNm "현지인(a)" / touNum "4834753.0"
+
+# 시군구별 방문자수
+.../DataLabService/locgoRegnVisitrDDList?...&startYmd=20260701&endYmd=20260707
+#  → signguCode "11110" / signguNm "종로구"
+```
+
+필수 파라미터는 `startYmd`·`endYmd`입니다(빠지면 `NO_MANDATORY_REQUEST_PARAMETERS_ERROR1`).
+
+**지수 3종 — `areaCd`와 `baseYm`이 모두 필수입니다.**
+
+엔드포인트는 정상 동작하며(`resultCode 0000`), 두 파라미터가 없으면
+`NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(areaCd)` / `(baseYm)`을 돌려줍니다.
+
+```bash
+.../AreaTarDivService/areaTouDivList?...&areaCd=11&baseYm=202412
+```
+
+다만 개발계정 키로 시험한 범위(오퍼레이션 7종 × 기준월 202212~202601 × 지역코드 여러 형식)
+에서는 `totalCount: 0`이 돌아왔습니다. 응답 자체는 정상이므로 **활용신청 승인 범위나 지역코드
+체계를 data.go.kr 상세 페이지에서 확인**한 뒤 쓰는 것을 권합니다.
 
 ## 참고
 
